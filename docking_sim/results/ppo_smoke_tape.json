@@ -1,0 +1,10 @@
+{
+ "minutes": 10.0,
+ "timesteps": 9035784,
+ "contact_rate": 0.88,
+ "outcomes": {
+  "contact": 880,
+  "missed": 120
+ },
+ "mean_time_s": 10.21059999999998
+}

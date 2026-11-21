@@ -550,6 +550,8 @@ def main():
     ap = argparse.ArgumentParser(description="A2 Wi-Fi teleop window (robot side runs on PC2)")
     ap.add_argument("--dry-run", action="store_true", help="window + camera + alarm only, NO motion commands")
     ap.add_argument("--no-video", action="store_true", help="don't fetch camera frames")
+    ap.add_argument("--light-video", action="store_true",
+                    help="for 4G/weak links: 4 fps, 640x360, JPEG 45 (~10x less data than the default)")
     ap.add_argument("--reset", action="store_true", help="end an old robot-side session first (it lies down)")
     ap.add_argument("--no-audio", action="store_true", help="no push-to-talk (T key)")
     ap.add_argument("--volume", type=int, default=70, help="robot speaker volume for talk, 0-100 (default 70)")
@@ -570,6 +572,8 @@ def main():
     brake_args = (f" --brake-stop {args.brake_stop:g}" if args.brake_stop is not None else "") \
         + (f" --brake-slow {args.brake_slow:g}" if args.brake_slow is not None else "") \
         + (" --no-lidar-brake" if args.no_lidar_brake else "")
+    if args.light_video:
+        brake_args += " --video-fps 4 --video-width 640 --video-quality 45"
     proc, mode = start_robot_side(args.dry_run, args.no_video, reset=args.reset, brake_args=brake_args)
     if proc is None:
         print("ERROR: PC2 side did not start. Route to 192.168.123.0/24 (robot Wi-Fi or Tailscale)?"

@@ -1,0 +1,43 @@
+{
+ "drift_data": "lio",
+ "aim at centre": {
+  "episodes": 1000,
+  "contact_rate": 0.291,
+  "ci95": 0.028,
+  "mean_time_s": 12.2,
+  "final_err_x_cm_mean_sd": [
+   -0.8,
+   2.6
+  ],
+  "final_err_y_cm_mean_sd": [
+   7.0,
+   4.1
+  ],
+  "outcomes": {
+   "contact": 291,
+   "missed": 709,
+   "timeout": 0,
+   "left zone": 0
+  }
+ },
+ "aim corrected": {
+  "episodes": 1000,
+  "contact_rate": 0.731,
+  "ci95": 0.027,
+  "mean_time_s": 12.5,
+  "final_err_x_cm_mean_sd": [
+   1.7,
+   2.5
+  ],
+  "final_err_y_cm_mean_sd": [
+   0.2,
+   4.2
+  ],
+  "outcomes": {
+   "contact": 731,
+   "missed": 269,
+   "timeout": 0,
+   "left zone": 0
+  }
+ }
+}

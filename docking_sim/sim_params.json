@@ -1,0 +1,88 @@
+{
+ "source_log": "battery_20261114_130623.csv",
+ "logged_speed_range_mps": [
+  0.128,
+  0.833
+ ],
+ "tau_start_s": {
+  "median": 0.4,
+  "mean": 0.4586,
+  "sd": 0.3441,
+  "n": 70
+ },
+ "tau_stop_s": {
+  "median": 0.4,
+  "mean": 0.4257,
+  "sd": 0.4285,
+  "n": 109
+ },
+ "speed_noise_cv": {
+  "median": 0.2039,
+  "mean": 0.2127,
+  "sd": 0.0637,
+  "n": 110
+ },
+ "heading_wobble_deg_s": {
+  "median": 3.7976,
+  "mean": 4.8587,
+  "sd": 2.7268,
+  "n": 110
+ },
+ "side_slip_ratio": {
+  "median": 0.0628,
+  "mean": 0.0819,
+  "sd": 0.0858,
+  "n": 110
+ },
+ "odometry_scale": {
+  "value": 0.9,
+  "note": "leg odometry read ~10 % short vs tape (31 Oct, 14 Nov)"
+ },
+ "pose_noise": {
+  "xy_sd_m": 0.02,
+  "yaw_sd_deg": 1.0,
+  "note": "FAST-LIO standing repeatability 0.3 cm, but 6.5 cm sideways disagreement vs tape on 2 Nov; 2 cm used as a middle value"
+ },
+ "lie_down_drift": {
+  "2 Nov tape (4 trials)": {
+   "mean_fwd_left_twist": [
+    -0.0263,
+    0.0151,
+    0.9785
+   ],
+   "sd_fwd_left_twist": [
+    0.0165,
+    0.0189,
+    0.8372
+   ],
+   "n": 4
+  },
+  "4 Nov FAST-LIO, stand-then-lie (11 trials)": {
+   "mean_fwd_left_twist": [
+    -0.0255,
+    0.0676,
+    3.5273
+   ],
+   "sd_fwd_left_twist": [
+    0.0129,
+    0.0351,
+    1.1001
+   ],
+   "n": 11
+  },
+  "14 Nov bay photo (1 trial, signs not recorded)": {
+   "mean_fwd_left_twist": [
+    0.01,
+    0.005,
+    2.0
+   ],
+   "sd_fwd_left_twist": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "n": 1
+  }
+ },
+ "limits": "Docking runs at <= 0.1 m/s; logged walking was 0.13-0.55 m/s, so lag and wobble are extrapolated."
+}

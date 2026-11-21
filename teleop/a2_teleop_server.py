@@ -810,10 +810,13 @@ def sender_loop(sh: Shared):
 
 
 def main():
-    global BACKSTOP, BRAKE_STOP, BRAKE_SLOW
+    global BACKSTOP, BRAKE_STOP, BRAKE_SLOW, VIDEO_FPS, VIDEO_SIZE, VIDEO_QUALITY
     ap = argparse.ArgumentParser(description="A2 Wi-Fi teleop, robot side (runs on PC2)")
     ap.add_argument("--dry-run", action="store_true", help="no motion commands; video and alarm still run")
     ap.add_argument("--no-video", action="store_true", help="don't fetch camera frames")
+    ap.add_argument("--video-fps", type=float, default=VIDEO_FPS, help="camera frames per second sent to the laptop")
+    ap.add_argument("--video-width", type=int, default=VIDEO_SIZE[0], help="frame width (16:9 kept)")
+    ap.add_argument("--video-quality", type=int, default=VIDEO_QUALITY, help="JPEG quality 10-95")
     ap.add_argument("--mute-alarm", action="store_true", help="guard works but plays no sound (testing)")
     ap.add_argument("--alarm-volume", type=int, default=ALARM_VOLUME)
     ap.add_argument("--backstop", type=float, default=BACKSTOP, help="s without a stable link before lying down")
@@ -832,6 +835,10 @@ def main():
         log(f"ERROR: need 0.10 <= --brake-stop ({args.brake_stop}) < --brake-slow ({args.brake_slow}) <= 3.0")
         sys.exit(2)
     BRAKE_STOP, BRAKE_SLOW = args.brake_stop, args.brake_slow
+    # light video for weak links (4G): fewer, smaller frames so heartbeats don't queue behind them
+    VIDEO_FPS = max(1.0, min(15.0, args.video_fps))
+    VIDEO_SIZE = (args.video_width, int(round(args.video_width * 9 / 16)))
+    VIDEO_QUALITY = max(10, min(95, args.video_quality))
 
     try:
         from unitree_sdk2py.core.channel import ChannelFactoryInitialize

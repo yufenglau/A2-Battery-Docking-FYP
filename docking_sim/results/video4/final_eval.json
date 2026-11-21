@@ -1,0 +1,11 @@
+{
+ "contact_rate": 0.88,
+ "outcomes": {
+  "contact": 880,
+  "missed": 120
+ },
+ "mean_time_s": 10.256199999999978,
+ "minutes": 10.0,
+ "timesteps": 8518584,
+ "final_snapshot": "ppo_t0600"
+}

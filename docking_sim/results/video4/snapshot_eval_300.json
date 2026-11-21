@@ -1,0 +1,66 @@
+{
+ "0": {
+  "contact_rate": 0.0,
+  "mean_time_s": 60.00000000000058,
+  "outcomes": {
+   "timeout": 300
+  }
+ },
+ "30": {
+  "contact_rate": 0.8366666666666667,
+  "mean_time_s": 56.73900000000052,
+  "outcomes": {
+   "contact": 251,
+   "missed": 49
+  }
+ },
+ "60": {
+  "contact_rate": 0.7,
+  "mean_time_s": 42.628000000000334,
+  "outcomes": {
+   "missed": 87,
+   "contact": 210,
+   "left zone": 3
+  }
+ },
+ "90": {
+  "contact_rate": 0.8833333333333333,
+  "mean_time_s": 33.45033333333353,
+  "outcomes": {
+   "contact": 265,
+   "missed": 35
+  }
+ },
+ "120": {
+  "contact_rate": 0.73,
+  "mean_time_s": 23.014000000000056,
+  "outcomes": {
+   "missed": 81,
+   "contact": 219
+  }
+ },
+ "180": {
+  "contact_rate": 0.9,
+  "mean_time_s": 17.923999999999985,
+  "outcomes": {
+   "contact": 270,
+   "missed": 30
+  }
+ },
+ "300": {
+  "contact_rate": 0.8466666666666667,
+  "mean_time_s": 10.962999999999978,
+  "outcomes": {
+   "contact": 254,
+   "missed": 46
+  }
+ },
+ "600": {
+  "contact_rate": 0.8766666666666667,
+  "mean_time_s": 10.225999999999981,
+  "outcomes": {
+   "contact": 263,
+   "missed": 37
+  }
+ }
+}
