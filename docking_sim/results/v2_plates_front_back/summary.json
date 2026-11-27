@@ -1,0 +1,144 @@
+{
+ "assumptions": {
+  "electrode_y_m": 0.0,
+  "electrode_x_m": 0.0735,
+  "pad_shift_m": 0.055,
+  "layout": "plates front/back (v2, 26 Nov)",
+  "contact_margin_m": 0.01,
+  "gap_ok_m": 0.003,
+  "tilt_ok_deg": 3.0,
+  "positioning_sd_m": 0.02,
+  "positioning_yaw_sd_deg": 1.0
+ },
+ "tolerance_by_yaw": {
+  "-15": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.1,
+    0.1
+   ],
+   "share_ok": 0.18475073313782991
+  },
+  "-10": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.1,
+    0.1
+   ],
+   "share_ok": 0.18475073313782991
+  },
+  "-5": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.11,
+    0.11
+   ],
+   "share_ok": 0.20234604105571846
+  },
+  "-2.5": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.11,
+    0.11
+   ],
+   "share_ok": 0.20234604105571846
+  },
+  "0": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.11,
+    0.11
+   ],
+   "share_ok": 0.20234604105571846
+  },
+  "2.5": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.11,
+    0.11
+   ],
+   "share_ok": 0.20234604105571846
+  },
+  "5": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.11,
+    0.11
+   ],
+   "share_ok": 0.20234604105571846
+  },
+  "10": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.1,
+    0.1
+   ],
+   "share_ok": 0.18475073313782991
+  },
+  "15": {
+   "x": [
+    -0.04,
+    0.04
+   ],
+   "y": [
+    -0.1,
+    0.1
+   ],
+   "share_ok": 0.18475073313782991
+  }
+ },
+ "fail_reasons_yaw0": {
+  "electrode off plate": 792,
+  "tilted (leg on pad)": 24
+ },
+ "monte_carlo": {
+  "2 Nov tape (4 trials) | aim at pad centre": 0.777,
+  "2 Nov tape (4 trials) | aim corrected for mean drift": 0.93525,
+  "2 Nov tape (4 trials) | mean drift (fwd, left, twist)": [
+   -0.0263,
+   0.0151,
+   0.9785
+  ],
+  "2 Nov tape (4 trials) | SD (fwd, left, twist)": [
+   0.0165,
+   0.0189,
+   0.8372
+  ],
+  "4 Nov FAST-LIO, stand-then-lie (11 trials) | aim at pad centre": 0.71725,
+  "4 Nov FAST-LIO, stand-then-lie (11 trials) | aim corrected for mean drift": 0.94275,
+  "4 Nov FAST-LIO, stand-then-lie (11 trials) | mean drift (fwd, left, twist)": [
+   -0.0255,
+   0.0676,
+   3.5273
+  ],
+  "4 Nov FAST-LIO, stand-then-lie (11 trials) | SD (fwd, left, twist)": [
+   0.0129,
+   0.0351,
+   1.1001
+  ]
+ }
+}

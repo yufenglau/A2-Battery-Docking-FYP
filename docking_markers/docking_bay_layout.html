@@ -1,0 +1,357 @@
+<title>A2 Docking Bay Layout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: a workshop drawing sheet. Plan view, then side view, then the tables you build from. */
+:root {
+  --paper: #f2f4f6;
+  --sheet: #fbfcfd;
+  --ink: #1c2530;
+  --muted: #5a6776;
+  --rule: #c3ccd6;
+  --zone: #e3e9ef;
+  --path: #c94a12;
+  --copper: #a8692a;
+  --wall: #8a96a3;
+  --ok: #2c7a4b;
+  --mk-black: #111111;
+  --mk-white: #ffffff;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10161d; --sheet: #161e27; --ink: #e2e8ee; --muted: #98a6b4; --rule: #34404d;
+    --zone: #1d2834; --path: #ff7b3f; --copper: #d39a5a; --wall: #6f7d8b; --ok: #5cc28a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10161d; --sheet: #161e27; --ink: #e2e8ee; --muted: #98a6b4; --rule: #34404d;
+  --zone: #1d2834; --path: #ff7b3f; --copper: #d39a5a; --wall: #6f7d8b; --ok: #5cc28a;
+  color-scheme: dark;
+}
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 18px; display: grid; gap: 12px; }
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; min-width: 680px; height: auto; color: var(--ink); }
+figcaption { font-size: 14px; color: var(--muted); max-width: 75ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 10px; display: inline-block; border-radius: 2px; }
+
+/* SVG paint classes (all from tokens) */
+.t { fill: var(--ink); font-family: var(--body); font-size: 12px; }
+.t-s { fill: var(--muted); font-family: var(--body); font-size: 11px; }
+.t-m { fill: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: .04em; }
+.t-id { fill: var(--ink); font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.t-path { fill: var(--path); font-family: var(--body); font-size: 12px; font-weight: 600; }
+.wall { fill: var(--wall); }
+.wall-o { fill: none; stroke: var(--wall); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.zone { fill: var(--zone); stroke: var(--wall); stroke-dasharray: 6 5; stroke-width: 1; }
+.pad { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.plate { fill: var(--copper); opacity: .85; }
+.robot { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.robot-solid { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.leg { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.path { stroke: var(--path); stroke-width: 2.5; fill: none; }
+.view { fill: var(--path); opacity: .09; }
+.sight { stroke: var(--path); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.cable { stroke: var(--copper); stroke-width: 2; fill: none; stroke-dasharray: 1 0; }
+.dim { stroke: var(--muted); stroke-width: 1; fill: none; }
+.box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.mk-b { fill: var(--mk-black); }
+.mk-w { fill: var(--mk-white); }
+.arrowhead { fill: var(--path); }
+.dimhead { fill: var(--muted); }
+
+/* Sequence */
+ol.seq { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: s; }
+ol.seq li { counter-increment: s; background: var(--sheet); border: 1px solid var(--rule); border-top: 3px solid var(--path); border-radius: 3px; padding: 12px 12px 14px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+ol.seq li::before { content: "Stage " counter(s); font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--path); }
+ol.seq b { font-family: var(--display); font-weight: 600; font-size: 17px; }
+ol.seq span { font-size: 13.5px; color: var(--muted); }
+
+/* Tables */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td.id { font-family: var(--mono); font-weight: 500; white-space: nowrap; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.cols > div { min-width: 0; display: grid; gap: 8px; align-content: start; }
+ul.rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; }
+.chk { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14.5px; }
+.chk li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.chk li::before { content: ""; width: 12px; height: 12px; border: 1.5px solid var(--muted); border-radius: 2px; margin-top: 5px; }
+.note { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--rule); padding-left: 12px; }
+.tag { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Unitree A2 · Contact Charging Board · docking bay v0 · 23 Nov 2026</div>
+    <h1>A2 Docking Bay Layout</h1>
+    <p class="lede">How to arrange the dog house, charging pad, cable and the four ArUco markers so the robot can line up outside, walk straight in, and lie down on the electrodes. The drawings are schematic and not to scale; every size marked "measure" still needs a tape measure.</p>
+  </header>
+
+  <!-- TOP VIEW -->
+  <section class="sheet">
+    <h2>Top view</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 820 500" role="img" aria-label="Top view: the robot waits at the pre-dock spot about 1.2 metres before the pad, sees markers 20 and 21 on the entrance posts, walks straight in along the centre line, and stops over the pad using markers 22 and 23 on the back wall. The charger cable runs along the walls to the socket.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrowhead" d="M0 0 L10 5 L0 10 z"/></marker>
+          <marker id="dh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dimhead" d="M0 0 L10 5 L0 10 z"/></marker>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1.2" opacity=".55"/></pattern>
+        </defs>
+
+        <text class="t-m" x="20" y="26">TOP VIEW · NOT TO SCALE · ROBOT ENTERS LEFT → RIGHT</text>
+
+        <!-- keep-clear zone -->
+        <rect class="zone" x="24" y="96" width="262" height="330" rx="4"/>
+        <text class="t" x="36" y="118" font-weight="600">Keep clear ≥ 1.5 m</text>
+        <text class="t-s" x="36" y="134">no chairs, bags or people:</text>
+        <text class="t-s" x="36" y="149">the LiDAR brake stops the</text>
+        <text class="t-s" x="36" y="164">robot at 0.6 m from objects</text>
+
+        <!-- room wall + socket -->
+        <rect x="762" y="60" width="16" height="410" fill="url(#hatch)"/>
+        <line x1="762" y1="60" x2="762" y2="470" stroke="currentColor" stroke-width="1.5"/>
+        <text class="t-s" x="770" y="488" text-anchor="middle">room wall</text>
+        <rect class="box" x="750" y="430" width="12" height="22"/>
+        <text class="t-s" x="746" y="470" text-anchor="end">wall socket</text>
+
+        <!-- house walls -->
+        <rect class="wall" x="290" y="100" width="370" height="10"/>
+        <rect class="wall" x="290" y="410" width="370" height="10"/>
+        <rect class="wall" x="650" y="100" width="10" height="320"/>
+        <rect class="wall" x="290" y="110" width="16" height="50"/>
+        <rect class="wall" x="290" y="360" width="16" height="50"/>
+        <text class="t" x="470" y="90" text-anchor="middle" font-weight="600">dog house (roof not drawn)</text>
+
+        <!-- camera view wedge + approach path -->
+        <polygon class="view" points="206,260 300,118 300,402"/>
+        <line class="sight" x1="206" y1="260" x2="284" y2="135"/>
+        <line class="sight" x1="206" y1="260" x2="284" y2="385"/>
+
+        <!-- pad with electrodes (orientation assumed) -->
+        <rect class="pad" x="420" y="210" width="140" height="100" rx="3"/>
+        <rect class="plate" x="450" y="220" width="80" height="36" rx="2"/>
+        <rect class="plate" x="450" y="264" width="80" height="36" rx="2"/>
+        <text class="t-s" x="490" y="187" text-anchor="middle">pad 457 × 330 mm</text>
+        <text class="t-s" x="490" y="202" text-anchor="middle">plates: layout assumed</text>
+
+        <!-- centre line + path -->
+        <line x1="40" y1="260" x2="648" y2="260" stroke="currentColor" stroke-width="1" stroke-dasharray="10 4 2 4" opacity=".55"/>
+        <line class="path" x1="214" y1="260" x2="488" y2="260" marker-end="url(#ah)"/>
+        <text class="t-path" x="314" y="248">walk straight in</text>
+        <text class="t-s" x="318" y="282">no turning inside</text>
+
+        <!-- robot at PD -->
+        <rect class="robot" x="56" y="226" width="150" height="68" rx="12"/>
+        <circle cx="206" cy="260" r="5" fill="var(--path)"/>
+        <text class="t-s" x="131" y="284" text-anchor="middle">A2 at PD</text>
+        <line x1="120" y1="320" x2="142" y2="342" stroke="var(--path)" stroke-width="2"/>
+        <line x1="142" y1="320" x2="120" y2="342" stroke="var(--path)" stroke-width="2"/>
+        <text class="t" x="131" y="362" text-anchor="middle" font-weight="600">PD (tape cross)</text>
+        <text class="t-s" x="131" y="377" text-anchor="middle">≈ 1.2 m before pad centre</text>
+        <text class="t-s" x="131" y="392" text-anchor="middle">≥ 0.5 m outside entrance</text>
+        <text class="t-s" x="196" y="216" text-anchor="end">camera</text>
+
+        <!-- markers 20/21 on entrance posts, facing PD -->
+        <rect class="mk-b" x="282" y="113" width="8" height="44"/>
+        <rect class="mk-w" x="284.5" y="125" width="3" height="10"/>
+        <rect class="mk-b" x="282" y="363" width="8" height="44"/>
+        <rect class="mk-w" x="284.5" y="378" width="3" height="12"/>
+        <text class="t-id" x="276" y="140" text-anchor="end">ID 20</text>
+        <text class="t-id" x="276" y="390" text-anchor="end">ID 21</text>
+
+        <!-- markers 22/23 on back wall inner face -->
+        <rect class="mk-b" x="642" y="200" width="8" height="45"/>
+        <rect class="mk-w" x="644.5" y="212" width="3" height="11"/>
+        <rect class="mk-b" x="642" y="275" width="8" height="45"/>
+        <rect class="mk-w" x="644.5" y="290" width="3" height="12"/>
+        <text class="t-id" x="636" y="196" text-anchor="end">ID 22</text>
+        <text class="t-id" x="636" y="336" text-anchor="end">ID 23</text>
+
+        <!-- inner width dimension -->
+        <line class="dim" x1="608" y1="114" x2="608" y2="190" marker-start="url(#dh)"/>
+        <line class="dim" x1="608" y1="346" x2="608" y2="406" marker-end="url(#dh)"/>
+        <text class="t-s" x="604" y="150" text-anchor="end">inner width</text>
+        <text class="t-s" x="604" y="165" text-anchor="end">≥ 0.85 m</text>
+        <text class="t-s" x="604" y="372" text-anchor="end">legs ±24 cm</text>
+        <text class="t-s" x="604" y="387" text-anchor="end">+ 15–20 cm</text>
+
+        <!-- cable + charger box -->
+        <polyline class="cable" points="520,310 520,402 655,402 690,430"/>
+        <rect class="box" x="676" y="430" width="50" height="28" rx="2"/>
+        <text class="t-s" x="701" y="448" text-anchor="middle">charger</text>
+        <line class="cable" x1="726" y1="441" x2="750" y2="441"/>
+        <text class="t-s" x="590" y="476" text-anchor="middle">cable runs along walls,</text>
+        <text class="t-s" x="590" y="490" text-anchor="middle">never across the approach</text>
+      </svg>
+      </div>
+      <figcaption>The robot lines up at PD using the two entrance markers (20, 21), then walks straight in along the centre line and stops when the two back-wall markers (22, 23) say its centre is over the pad. "Left" and "right" are as the robot sees them while walking in: ID 20 and ID 22 are on its left.</figcaption>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--mk-black)"></i>ArUco marker (150 mm)</span>
+        <span><i class="sw" style="background:var(--copper)"></i>electrode plates / cable</span>
+        <span><i class="sw" style="background:var(--path)"></i>robot path and camera view</span>
+        <span><i class="sw" style="background:var(--zone);border:1px dashed var(--wall)"></i>keep-clear zone</span>
+      </div>
+    </figure>
+  </section>
+
+  <!-- SIDE VIEW -->
+  <section class="sheet">
+    <h2>Side view</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 820 390" role="img" aria-label="Side view: all four markers are mounted vertically with their centres at the height of the robot's low front camera. The roof is higher than the robot's standing height to the top of the LiDAR domes plus 15 to 20 centimetres, with vent gaps.">
+        <defs>
+          <marker id="dh2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dimhead" d="M0 0 L10 5 L0 10 z"/></marker>
+          <pattern id="hatch2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1.2" opacity=".55"/></pattern>
+        </defs>
+        <text class="t-m" x="20" y="26">SIDE VIEW · NEAR WALL REMOVED · NOT TO SCALE</text>
+
+        <!-- floor -->
+        <rect x="20" y="330" width="760" height="10" fill="url(#hatch2)"/>
+        <line x1="20" y1="330" x2="780" y2="330" stroke="currentColor" stroke-width="1.5"/>
+
+        <!-- room wall + socket -->
+        <rect x="762" y="50" width="16" height="280" fill="url(#hatch2)"/>
+        <line x1="762" y1="50" x2="762" y2="330" stroke="currentColor" stroke-width="1.5"/>
+        <rect class="box" x="750" y="282" width="12" height="20"/>
+        <text class="t-s" x="744" y="276" text-anchor="end">socket</text>
+
+        <!-- house: roof with vent gaps, back wall, far wall outline, entrance post -->
+        <rect class="wall" x="290" y="100" width="110" height="10"/>
+        <rect class="wall" x="430" y="100" width="100" height="10"/>
+        <rect class="wall" x="560" y="100" width="100" height="10"/>
+        <text class="t-s" x="415" y="92" text-anchor="middle">vent</text>
+        <text class="t-s" x="545" y="92" text-anchor="middle">vent</text>
+        <rect class="wall" x="650" y="110" width="10" height="220"/>
+        <rect class="wall-o" x="306" y="110" width="344" height="220"/>
+        <rect class="wall" x="290" y="110" width="16" height="220" opacity=".55"/>
+        <text class="t-s" x="478" y="128" text-anchor="middle">far wall (outline)</text>
+
+        <!-- pad -->
+        <rect x="420" y="323" width="140" height="7" fill="var(--copper)"/>
+        <text class="t-s" x="490" y="316" text-anchor="middle">pad, 21.5 mm</text>
+
+        <!-- robot standing at PD -->
+        <rect class="robot-solid" x="56" y="208" width="150" height="46" rx="12"/>
+        <circle cx="210" cy="226" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="52" cy="226" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <line class="leg" x1="78" y1="254" x2="70" y2="292"/><line class="leg" x1="70" y1="292" x2="80" y2="328"/>
+        <line class="leg" x1="102" y1="254" x2="96" y2="292"/><line class="leg" x1="96" y1="292" x2="106" y2="328"/>
+        <line class="leg" x1="160" y1="254" x2="154" y2="292"/><line class="leg" x1="154" y1="292" x2="164" y2="328"/>
+        <line class="leg" x1="184" y1="254" x2="178" y2="292"/><line class="leg" x1="178" y1="292" x2="188" y2="328"/>
+        <rect x="200" y="250" width="10" height="10" fill="var(--path)"/>
+        <text class="t-s" x="131" y="236" text-anchor="middle">A2 standing at PD</text>
+        <text class="t-s" x="210" y="206" text-anchor="middle">LiDAR</text>
+        <text class="t-s" x="218" y="247">camera</text>
+
+        <!-- sight line at camera height -->
+        <line class="sight" x1="210" y1="255" x2="644" y2="255"/>
+        <text class="t-path" x="474" y="248" text-anchor="middle">marker centres at camera height</text>
+
+        <!-- markers: 20/21 on entrance post front face, 22/23 on back wall -->
+        <rect class="mk-b" x="282" y="233" width="8" height="45"/>
+        <rect class="mk-w" x="284.5" y="246" width="3" height="11"/>
+        <text class="t-id" x="276" y="300" text-anchor="end">20 / 21</text>
+        <rect class="mk-b" x="642" y="233" width="8" height="45"/>
+        <rect class="mk-w" x="644.5" y="250" width="3" height="12"/>
+        <text class="t-id" x="636" y="300" text-anchor="end">22 / 23</text>
+
+        <!-- height dimensions -->
+        <line class="dim" x1="30" y1="326" x2="30" y2="219" marker-start="url(#dh2)" marker-end="url(#dh2)"/>
+        <text class="t" x="36" y="300" font-weight="600">H</text>
+        <line x1="24" y1="217" x2="64" y2="217" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 2"/>
+        <line class="dim" x1="30" y1="214" x2="30" y2="112" marker-start="url(#dh2)" marker-end="url(#dh2)"/>
+        <line x1="24" y1="110" x2="290" y2="110" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 2"/>
+        <text class="t-s" x="38" y="160">roof ≥ H + 15–20 cm</text>
+        <text class="t-s" x="24" y="362">H = standing height to top of LiDAR domes (measure)</text>
+
+        <!-- cable and charger behind back wall -->
+        <polyline class="cable" points="560,327 652,327 680,327"/>
+        <rect class="box" x="680" y="304" width="46" height="26" rx="2"/>
+        <text class="t-s" x="703" y="321" text-anchor="middle">charger</text>
+        <polyline class="cable" points="726,317 740,317 740,292 750,292"/>
+      </svg>
+      </div>
+      <figcaption>Mount every marker flat and vertical, with its centre at the height of the robot's low front camera, so the camera looks straight at it instead of up or down. The roof clears the standing robot's LiDAR domes with 15–20 cm to spare, which covers the body's bounce while walking and the stand-up movement. The vent gaps let heat out: the batteries reached 40 °C while charging in open air on 23 Nov.</figcaption>
+    </figure>
+  </section>
+
+  <!-- SEQUENCE -->
+  <section class="sheet">
+    <h2>What the robot does in this layout</h2>
+    <ol class="seq">
+      <li><b>Go to PD</b><span>The navigation website walks the robot to the tape cross. Within 25 cm is enough.</span></li>
+      <li><b>Line up</b><span>Markers 20 + 21 give the sideways offset and angle. The robot turns and shifts until it sits on the centre line, facing the house.</span></li>
+      <li><b>Creep in</b><span>Straight in at ≤ 0.05 m/s with heading and line hold. Docking mode shrinks the LiDAR stop zone so the walls don't block it.</span></li>
+      <li><b>Stop, wait, lie</b><span>Markers 22 + 23 say when the body centre is over the pad. Stand still 10 s, then lie down.</span></li>
+      <li><b>Check, retry</b><span>Battery current turns positive within 3 s (today: under 1 s). If not, stand up, back out to PD, try again, at most 3 times.</span></li>
+    </ol>
+  </section>
+
+  <!-- MARKERS + RULES -->
+  <section class="sheet">
+    <h2>Marker placement</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>ID</th><th>Where</th><th>Height</th><th>Faces</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td class="id">20</td><td>Left entrance post, outside face (robot's left)</td><td>centre at camera height</td><td>towards PD</td><td>Line-up at PD, 1–2 m away</td></tr>
+          <tr><td class="id">21</td><td>Right entrance post, outside face</td><td>centre at camera height</td><td>towards PD</td><td>Line-up at PD, 1–2 m away</td></tr>
+          <tr><td class="id">22</td><td>Back wall inside, about 12 cm left of the centre line</td><td>centre at camera height</td><td>towards entrance</td><td>Creep in and stop point</td></tr>
+          <tr><td class="id">23</td><td>Back wall inside, about 12 cm right of the centre line</td><td>centre at camera height</td><td>towards entrance</td><td>Creep in and stop point</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cols">
+      <div>
+        <h2 style="font-size:18px">Mounting rules</h2>
+        <ul class="rules">
+          <li>Print at 100 % and check the 100 mm bar with a ruler.</li>
+          <li>Glue onto flat foam board or cardboard. Matte paper, no laminating gloss.</li>
+          <li>Keep the white margin around the black square.</li>
+          <li>Vertical and square to the centre line, "this side UP" at the bottom.</li>
+          <li>Never on the side walls or the roof: the front camera can't see them while driving in.</li>
+          <li>Avoid lamps or windows shining on the markers (glare hides the pattern).</li>
+          <li>Once fixed, measure each marker centre relative to the pad centre (forward, sideways, height, in mm) and write it down. Don't move them afterwards; if you must, measure again.</li>
+        </ul>
+      </div>
+      <div>
+        <h2 style="font-size:18px">Measure before building</h2>
+        <ul class="chk">
+          <li>Standing height to the top of the LiDAR domes → roof height</li>
+          <li>Front camera height above the floor → marker height</li>
+          <li>Robot length and width, standing</li>
+          <li>Width across the feet when lying (simulation says about ±24 cm) → inner width</li>
+          <li>Which way the robot must face on the pad to charge (ask the vendor)</li>
+          <li>Where the nearest wall socket is → where the house goes</li>
+          <li>Space in front of the entrance: at least 1.5 m clear</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Still assumed: the electrode plate layout under the pad, the robot's exact size, and the ±24 cm lying leg reach (from the MuJoCo model). Everything else comes from today's charging tests and the LiDAR brake settings. <span class="tag">v0 · 23 Nov 2026</span></p>
+  </section>
+</div>

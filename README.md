@@ -4,7 +4,7 @@ Final-year individual project (BEng Robotics and AI, University of Hertfordshire
 
 The robot carries a 360° camera around construction sites. This project covers what keeps it running: **measuring its battery, predicting how long it can keep working, deciding when it must go back to charge, and lining it up on its charging pad.**
 
-*Last updated: 21 Nov 2026 (Week 10). Work in progress. Everything here was measured on the real robot unless it says otherwise.*
+*Last updated: 27 Nov 2026 (end of Part A). Work in progress. Everything here was measured on the real robot unless it says otherwise.*
 
 ---
 
@@ -39,11 +39,16 @@ Navigation around the site, sound-based safety alarms and the 360° camera are t
 | **Walking speed vs energy** | ✅ 14 Nov | Walking power stays about 200 W from 0.14 to 0.6 m/s, so **faster is cheaper per metre**: 0.40 Wh/m at 0.14 m/s → 0.10 Wh/m at 0.6 m/s |
 | **AI prediction models (T17)** | ✅ v1 + v2, 12 Nov | Trained on real logs only, tested by leaving one whole session out. Best: a **hybrid** (T14 table when the robot is still + **Random Forest** when moving). Energy to walk back: **0.69 Wh error**, vs 3.01 Wh for a simple 0.10 Wh/m rule (which underestimates by 72 %). Time remaining: 93 % of predictions within 10 % ([summary](results/t17/T17_SUMMARY.md)) |
 | **Lie-down drift test** | ✅ 4 Nov | When the robot lies down it slides about 9 cm. Standing still first cuts the backward slide to 2.7 cm, but about 8 cm to the left remains ([report](results/2026-11-04_drift_report.md)) |
-| **Docking tolerance (simulation)** | ✅ v1, 12 Nov | MuJoCo with Unitree's A2 model and the real lying joint angles from the robot. The pad accepts **±11 cm forward/back but only ±4.5 cm sideways** ([report](docking_sim/DOCKING_TOLERANCE_2026-11-12.md)) |
+| **Docking tolerance (simulation)** | ✅ v2, 26 Nov | MuJoCo with Unitree's A2 model and the real lying joint angles from the robot. The real pad showed the two plates sit **front and back** under the belly, so the window is **±4 cm forward/back and ±11 cm sideways** (`dock_tolerance_study_v2.py`). The first version ([report](docking_sim/DOCKING_TOLERANCE_2026-11-12.md)) assumed side-by-side plates |
 | **Docking simulator + reinforcement learning** | ✅ v1, 16–18 Nov | The robot starts about 1 m from the pad and must walk on and lie down with the electrodes on the plates. Motion noise and lie-down drift are fitted from real logs. **Rule-based controller vs PPO** (RL, trained for 10 min on a laptop CPU), 1,000 attempts each: **88.2 % in 12.5 s vs 88.0 % in 10.3 s** (same success, RL about 18 % faster) |
 | Closed-loop slow move | 🟡 First test 18 Nov | Heading held within 1°, but at slow forward speed the robot crabs to the left (about 25°); a line-hold correction cut the side drift to about 4 cm |
+| **First charge on the real pad** | ✅ 23 Nov | Placed with the remote and laid down: **charging starts in under 1 s**, about 260 W, packs up to 40 °C ([results](results/real_pad_2026-11-26/REAL_PAD_RESULTS.md)) |
+| **Real-pad tolerance test** | ✅ 26 Nov | **8 of 9 lie-downs charged**, −4.8 to +5.2 cm forward/back, up to 11.8 cm sideways, matching the simulation. The robot slides back about 2.2 cm when lying, so it aims about 2 cm forward ([results](results/real_pad_2026-11-26/REAL_PAD_RESULTS.md)) |
+| **Robot-house docking simulation** | ✅ 23 Nov | An open-front house over the pad with **4 ArUco markers**, seen by the front camera: line up, walk straight in, stop, lie down, check charging, retry. **300 of 300 runs charged within 3 tries** (97 % first try) ([guide](docking_sim/house/README.md)) |
+| **Camera calibration + real marker check** | 🟡 25–26 Nov | Front camera calibrated with a printed ChArUco board; with 4 markers on a wall it measured distance within about 1 cm and sideways to about ±2.7 cm. To redo with the robot standing |
+| Pre-dock navigation | 🟡 First runs 26 Nov | With the navigation teammate's system: relocalisation in about 5 s every time; stops 17–33 cm from the pre-dock spot (target ≤ 20 cm) |
+| Temperature logger | ✅ 23 Nov | Packs, 12 leg motors and the robot computer every 10 s; packs ≤ 40 °C while charging |
 | Return decision, "decision-only" demo | ⏳ Planned | Decides when to return; does not walk the robot yet |
-| Docking on the real pad | 🟡 Pad arrived 19 Nov | Next: first charge with the logger, measure the real sideways tolerance and compare with the simulation |
 
 ### Energy numbers (both packs together, real robot)
 
@@ -53,6 +58,7 @@ Navigation around the site, sound-based safety alarms and the 360° camera are t
 | Standing still | about 120 W |
 | Walking (0.14–0.6 m/s) | about 200 W |
 | Standing up | short peaks up to about 350 W |
+| Charging on the pad (into the packs) | about 260–300 W, tapering above about 96 % |
 | + LiDAR driver | about +7 W |
 | + LiDAR navigation stack (driver + position tracking + obstacle detection) | about +17 to +23 W |
 | + battery logger on PC2 | about +3 W |
@@ -65,12 +71,14 @@ Rough runtime on a full pack (907 Wh): lying about **10 h**, walking about **4.5
 
 ```
 battery/       battery logger, power report, energy model (T14), AI models (T17), live power display
-docking_sim/   MuJoCo docking: tolerance study, Gymnasium docking environment, rule-based baseline, PPO training
+docking_sim/   MuJoCo docking: tolerance study (v1 + v2), Gymnasium docking environment, rule-based baseline, PPO training
+  house/       robot-house docking simulation with the front camera and ArUco markers
+docking_markers/  printable ArUco markers + calibration board, camera calibration, marker pose check
 lidar/         LiDAR obstacle detection, safety perimeter, set-up checks, live maps
 teleop/        Wi-Fi teleop window with camera, LiDAR brake, link-loss guard; closed-loop slow move
 recorder/      all-sensor recorder: 12 leg motors, IMUs, motion state, UWB, camera snapshots
 drift/         lie-down / turning drift test tools
-results/       write-ups and figures: drift test, T14 energy model, T17 AI models
+results/       write-ups and figures: drift test, T14 energy model, T17 AI models, real-pad results
 docs/          obstacle-detection guide
 ```
 
@@ -82,12 +90,16 @@ docs/          obstacle-detection guide
 | `battery/t14_energy_model.py` | **T14 energy model**: power per activity, base load, sensor add-ons, walking power vs speed, Wh per metre, leave-one-session-out check |
 | `battery/t17_ml_models.py` | **T17 AI models**: lookup-table baseline vs linear model, Random Forest, gradient boosting and the hybrid; predicts return energy and remaining time |
 | `battery/live_power_display.py` | Live window: power, battery %, activity, direction and speed (read-only; `--demo` for fake data) |
+| `battery/temp_logger.py` | Read-only temperature logger: both packs, 12 leg motors, robot computer, every 10 s, with a max / rise-per-hour summary |
 | `docking_sim/dock_tolerance_study.py`, `dock_sim_common.py` | Lies the A2 model down on the pad at 6,975 positions and angles, checks electrode contact |
 | `docking_sim/fit_motion_params.py` → `sim_params.json` | Fits the simulator's motion noise and drift from real logs |
 | `docking_sim/dock_env.py` | The docking environment (Gymnasium): 8 inputs (position and angle to the pad, speed, time), 4 actions (forward, sideways, turn, lie down) |
 | `docking_sim/run_baseline.py` | Rule-based docking controller, 1,000 test attempts |
 | `docking_sim/train_ppo_smoke.py`, `train_ppo_snapshots.py` | PPO training (Stable-Baselines3, small 2 × 64 neural network, CPU only) |
 | `docking_sim/spot_check_physics.py` | Checks the fast lookup against full physics lie-downs |
+| `docking_sim/dock_tolerance_study_v2.py` | Tolerance study with the real plate layout (plates front and back); results in `results/v2_plates_front_back/` |
+| `docking_sim/house/` | Robot-house simulation: scene (pad, house, 4 markers, A2 front camera), marker → pose (`aruco_pose.py`, no MuJoCo inside so it can run on the robot), full docking sequence with retries, camera coverage map. See its README |
+| `docking_markers/` | `make_markers.py` (A4 PDFs: ArUco IDs 20–23, 150 mm, and a ChArUco board; print at 100 %), `calibrate_camera.py`, `marker_check.py` (distance, sideways offset and yaw from wall markers in real photos) |
 | `docking_sim/results/` | Tolerance map, baseline and PPO results, the trained PPO policy (`ppo_smoke_tape.zip`), learning curve |
 | `teleop/a2_teleop_wifi_gui.py` + `a2_teleop_server.py` | Teleop window and robot-side server (speed caps, LiDAR brake, link-loss guard, light video for 4G) |
 | `teleop/slow_move_closed.py` | Closed-loop slow move: heading hold, line hold, turn by measured angle, LiDAR stop |
@@ -151,9 +163,9 @@ python3 teleop/a2_teleop_wifi_gui.py --dry-run
 
 | When | Work |
 |---|---|
-| Week 11 (to 27 Nov) | First charge on the real pad with the logger; real sideways tolerance vs the simulated ±4.5 cm; measure the electrode position; Logbook 4 |
-| Break (Dec – mid Feb) | Update the simulator with real-pad results; harder noise for RL; optional RL agent for the return decision vs the 25 % rule |
-| Part B (Feb – Apr 2027) | Autonomous docking on the real pad with charge detection; full mission → return → dock → resume; report and viva |
+| Week 11 (to 27 Nov) | ✅ First charge on the real pad; ✅ real tolerance 8/9; ✅ robot-house simulation; Logbook 4 and final project outline |
+| Break (30 Nov 2026 – 11 Jan 2027) | Laptop only: simulator with the robot house and markers, rule-based baseline, RL docking policy, optional RL agent for the return decision vs the 25 % rule |
+| Part B (from 12 Jan 2027) | Build the robot house, calibrate the camera standing, marker-based docking on the real pad; full mission → return → dock → resume; test campaigns; report and viva (about late April, date to be confirmed) |
 
 ---
 
@@ -165,6 +177,7 @@ python3 teleop/a2_teleop_wifi_gui.py --dry-run
 - Unitree A2 robot description (MJCF): https://github.com/unitreerobotics/unitree_ros
 - Hesai LiDAR ROS 2 driver: https://github.com/HesaiTechnology/HesaiLidar_ROS_2.0
 - MuJoCo: https://mujoco.org
+- OpenCV ArUco / ChArUco: https://docs.opencv.org/4.x/d5/dae/tutorial_aruco_detection.html
 - Stable-Baselines3: https://github.com/DLR-RM/stable-baselines3
 - Gymnasium: https://gymnasium.farama.org
 - Three.js (bundled in `lidar/web/`, MIT licence): https://threejs.org

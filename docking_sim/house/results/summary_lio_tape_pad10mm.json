@@ -1,0 +1,55 @@
+{
+ "episodes": 300,
+ "charging_within_3_attempts_pct": 98.0,
+ "charging_first_attempt_pct": 90.0,
+ "results": {
+  "charging": 294,
+  "missed": 6
+ },
+ "time_to_charge_s_median": 26.4,
+ "time_to_charge_s_p90": 29.0,
+ "final_offset_cm_mean_fwd_left": [
+  0.07,
+  -0.14
+ ],
+ "final_offset_cm_sd_fwd_left": [
+  2.84,
+  2.41
+ ],
+ "camera_frames_with_markers_pct": 0.0,
+ "settings": {
+  "episodes": 300,
+  "workers": 6,
+  "pose": "lio",
+  "drift": "tape",
+  "pad_err": 0.01,
+  "deadband": 0.0,
+  "seed0": 1000,
+  "video": 0,
+  "tag": ""
+ },
+ "camera": {
+  "pos": [
+   0.3381,
+   0.0336,
+   0.0525
+  ],
+  "pitch_deg": 0.0,
+  "hfov_deg": 100.0,
+  "width": 960,
+  "height": 540
+ },
+ "house": {
+  "inner_half_w": 0.45,
+  "back_x": 0.7,
+  "entrance_x": -0.6,
+  "wall_t": 0.018,
+  "roof_gap": 0.18,
+  "panel_w": 0.26,
+  "pd_x": -1.2,
+  "marker_mm": 150,
+  "margin_mm": 20,
+  "back_marker_y": 0.12
+ },
+ "wall_clock_s": 2.1
+}

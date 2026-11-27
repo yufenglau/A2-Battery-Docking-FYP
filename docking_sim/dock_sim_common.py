@@ -32,7 +32,7 @@ def lying_pose():
     return {f"{k}_joint": v for k, v in q.items()}
 
 
-def build(with_pad=True):
+def build(with_pad=True, pad_x=0.0):
     spec = mujoco.MjSpec.from_file(A2_XML)
     spec.meshdir = os.path.join(A2_DIR, "meshes")
     spec.option.timestep = 0.002
@@ -40,7 +40,7 @@ def build(with_pad=True):
     wb.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[5, 5, 0.1], friction=[0.8, 0.02, 0.001])
     if with_pad:
         wb.add_geom(name="pad", type=mujoco.mjtGeom.mjGEOM_BOX,
-                    size=[PAD_L / 2, PAD_W / 2, PAD_H / 2], pos=[0, 0, PAD_H / 2],
+                    size=[PAD_L / 2, PAD_W / 2, PAD_H / 2], pos=[pad_x, 0, PAD_H / 2],
                     rgba=[0.15, 0.15, 0.15, 1], friction=[0.8, 0.02, 0.001])
     m = spec.compile()
     return m, mujoco.MjData(m)
