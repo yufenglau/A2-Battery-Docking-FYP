@@ -19,9 +19,11 @@ TWO LAYERS (see the outline, Figure 3)
      No legs are simulated here, so one episode takes milliseconds.
   2. Lie-down layer: when the controller says "lie down", the body drifts by a random
      amount drawn from the REAL drift tests, then we check if both electrodes land on
-     their plates. Fast mode looks the answer up in the MuJoCo tolerance map from 12 Nov
-     (results/tolerance_grid.json, 6,975 full-physics lie-downs). full_physics=True runs a
-     new MuJoCo lie-down instead (about 1 s each; use it to spot-check).
+     their plates. Fast mode looks the answer up in a MuJoCo tolerance map.
+     1 Dec 2026: default map is now v2 (plates front/back, results/v2_plates_front_back/,
+     9,207 full-physics lie-downs), which the real pad confirmed on 26 Nov (8/9 charged).
+     tol="v1" gives the old 12 Nov map (plates side by side: wrong layout, kept for comparison).
+     full_physics=True runs a new MuJoCo lie-down instead (about 1 s each; use it to spot-check).
 
 WHAT THE CONTROLLER SEES (observation, 8 numbers)
   pad pose relative to the robot as MEASURED (with FAST-LIO-like noise):
@@ -36,6 +38,18 @@ REWARD (for RL)
 
 DOMAIN RANDOMISATION (each episode draws new values, so a policy can't over-fit one world)
   lag x0.7-1.3, wobble x0.5-1.5, pose noise x0.5-1.5, lie-down drift from the chosen data set.
+
+ROBOT-HOUSE OPTIONS (added 2 Dec 2026, T20 -> T22)
+  pose="lio"   (default) FAST-LIO-like pose: a few cm of bias per episode + small noise.
+  pose="aruco" camera pose from the 4 markers. The error at each spot is looked up in the house
+               simulator's coverage map (house/results/coverage_map.json: real rendered images,
+               1,503 camera views). Where fewer than 2 markers are seen, the robot keeps going on
+               leg odometry (10 % short) until it sees them again. The observation gets a 9th
+               number: 1 = markers seen this step, 0 = odometry only.
+  house=True   start at the pre-dock pose (PD, 1.2 m in front of the pad, within 25 cm and 8.6 deg,
+               like the navigation website), house walls are solid (touching one ends the episode,
+               "hit wall"), and inside the house the robot is in docking mode: <= 0.05 m/s, <= 0.10 rad/s.
+  pad_err      how far (m) the real pad may sit from where the markers say it is (default 0).
 
 Quick test:  ~/unitree_a2/docking_sim/.venv-rl/bin/python dock_env.py
 """
@@ -58,7 +72,57 @@ START_X, START_Y, START_YAW = -1.0, 0.30, np.radians(20)
 DRIFT_SETS = {   # key in sim_params.json -> short name
     "tape": "2 Nov tape (4 trials)",
     "lio": "4 Nov FAST-LIO, stand-then-lie (11 trials)",
+    "pad": "26 Nov real pad (8 lie-downs)",
 }
+
+TOL_GRIDS = {   # tolerance map version -> file
+    "v1": os.path.join("results", "tolerance_grid.json"),                       # 12 Nov, plates side by side (wrong)
+    "v2": os.path.join("results", "v2_plates_front_back", "tolerance_grid.json"),  # 26 Nov, plates front/back (real)
+}
+
+
+HOUSE_INSIDE_V, HOUSE_INSIDE_WZ = 0.05, 0.10   # docking mode inside the house (outline: <= 0.05 m/s, no turning)
+HOUSE_ARRIVE_M, HOUSE_HEAD_TOL = 0.25, 0.15     # navigation website tolerances (mission.py)
+ODOM_SCALE = 0.9                                # leg odometry reads ~10 % short (31 Oct, 14 Nov)
+
+
+class CoverageModel:
+    """Camera pose error by spot, from the house simulator's coverage map (rendered images + ArUco)."""
+
+    STEP_XY, STEP_YAW = 0.1, 10.0
+
+    def __init__(self):
+        # prefer the wide map (headings -40..+40 deg, 2 Dec); the first map only had -10/0/+10 deg,
+        # which made the camera look blind past 15 deg although the real lens sees ~100 deg
+        res = os.path.join(HERE, "house", "results")
+        wide = os.path.join(res, "coverage_map_wide.json")
+        self.source = wide if os.path.exists(wide) else os.path.join(res, "coverage_map.json")
+        with open(self.source) as f:
+            d = json.load(f)
+        self.house = d["house"]
+        self.yaw_max = max(abs(r["yaw"]) for r in d["rows"]) + self.STEP_YAW / 2
+        self.cells = {}
+        for r in d["rows"]:
+            key = self._key(r["x"], r["y"], np.radians(r["yaw"]))
+            ok = r["n"] >= 2 and r.get("ex_cm") is not None
+            err = (r["ex_cm"] / 100, r["ey_cm"] / 100, np.radians(r["eyaw_deg"])) if ok else None
+            self.cells.setdefault(key, []).append(err)
+        xs = [k[0] for k in self.cells]
+        self.x_range = (min(xs) * self.STEP_XY - 0.05, max(xs) * self.STEP_XY + 0.05)
+
+    def _key(self, x, y, yaw_rad):
+        return (int(round(x / self.STEP_XY)), int(round(y / self.STEP_XY)),
+                int(round(np.degrees(yaw_rad) / self.STEP_YAW)))
+
+    def error(self, x, y, yaw_rad, rng):
+        """Pose error (m, m, rad) the camera would make here, or None if it can't see 2 markers."""
+        if not (self.x_range[0] <= x <= self.x_range[1]) or abs(np.degrees(yaw_rad)) > self.yaw_max:
+            return None
+        errs = self.cells.get(self._key(x, y, yaw_rad))
+        if not errs:
+            return None
+        e = errs[rng.integers(len(errs))]          # 3 views per spot (different light / noise)
+        return None if e is None else np.array(e)
 
 
 def load_params():
@@ -67,10 +131,11 @@ def load_params():
 
 
 class ToleranceMap:
-    """Fast lookup of the 12 Nov MuJoCo results: success for (dx, dy, yaw) of the lying body."""
+    """Fast lookup of the MuJoCo lie-down results: success for (dx, dy, yaw) of the lying body."""
 
-    def __init__(self):
-        with open(os.path.join(HERE, "results", "tolerance_grid.json")) as f:
+    def __init__(self, version="v2"):
+        self.version = version
+        with open(os.path.join(HERE, TOL_GRIDS[version])) as f:
             grid = json.load(f)
         self.dx = np.array(sorted({r["dx"] for r in grid}))
         self.dy = np.array(sorted({r["dy"] for r in grid}))
@@ -94,9 +159,12 @@ class ToleranceMap:
         return bool(self.ok[i, j, k])
 
 
-def full_physics_success(x, y, yaw_rad):
+def full_physics_success(x, y, yaw_rad, version="v2"):
     """Slow path: a fresh MuJoCo lie-down with the full A2 model (about 1 s)."""
-    import dock_tolerance_study as dts
+    if version == "v2":
+        import dock_tolerance_study_v2 as dts
+    else:
+        import dock_tolerance_study as dts
     r = dts.run_one((float(x), float(y), float(np.degrees(yaw_rad))))
     return bool(r["success"])
 
@@ -104,7 +172,8 @@ def full_physics_success(x, y, yaw_rad):
 class DockEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, drift="tape", randomise=True, full_physics=False, seed=None, require_stop=True):
+    def __init__(self, drift="tape", randomise=True, full_physics=False, seed=None, require_stop=True, tol="v2",
+                 pose="lio", house=False, pad_err=0.0):
         super().__init__()
         p = load_params()
         self.tau = p["tau_start_s"]["median"]
@@ -121,25 +190,65 @@ class DockEnv(gym.Env):
         # v1 (17 Nov): lie-down only once the robot has STOPPED (real procedure: stop -> stand -> lie).
         # v0 allowed lying while walking, and PPO exploited an untested guess (body slides forward).
         self.require_stop = require_stop
-        self.tol = ToleranceMap()
+        self.tol = ToleranceMap(tol)
+        assert pose in ("lio", "aruco")
+        self.pose_src, self.house, self.pad_err = pose, house, pad_err
+        self.cov = CoverageModel() if pose == "aruco" else None
+        if house:
+            import sys
+            sys.path.insert(0, os.path.join(HERE, "house"))
+            import house_scene as hs                 # only the 2-D wall check is used (no rendering)
+            self._hits_house = hs.body_hits_house
+            self._entrance_x = hs.HOUSE["entrance_x"]
+            self._pd_x = hs.HOUSE["pd_x"]
+            self._body_front = hs.BODY_X[1]
         self.action_space = spaces.Box(-1.0, 1.0, shape=(4,), dtype=np.float32)   # vx, vy, wz, lie
-        self.observation_space = spaces.Box(-np.inf, np.inf, shape=(8,), dtype=np.float32)
+        n_obs = 9 if pose == "aruco" else 8
+        self.observation_space = spaces.Box(-np.inf, np.inf, shape=(n_obs,), dtype=np.float32)
         self._seed0 = seed
 
     # ---------------------------------------------------------------- helpers
     def _measure(self):
         """What the robot THINKS: true pose + per-episode bias + per-step noise."""
+        if self.pose_src == "aruco":
+            return self._measure_aruco()
         x = self.s[0] + self.bias[0] + self.np_random.normal(0, self.k_pose * self.pose_xy_sd * 0.3)
         y = self.s[1] + self.bias[1] + self.np_random.normal(0, self.k_pose * self.pose_xy_sd * 0.3)
         yaw = self.s[2] + self.bias[2] + self.np_random.normal(0, self.k_pose * self.pose_yaw_sd * 0.3)
         return np.array([x, y, yaw])
 
+    def _measure_aruco(self):
+        """Camera pose from the markers if >= 2 are seen; otherwise keep the odometry estimate."""
+        r_ = self.np_random
+        e = self.cov.error(self.s[0], self.s[1], self.s[2], r_)
+        if e is not None:
+            jitter = np.array([r_.normal(0, 0.003), r_.normal(0, 0.003), r_.normal(0, np.radians(0.2))])
+            self.est = np.array([self.s[0] + self.pad_off[0], self.s[1] + self.pad_off[1], self.s[2]]) + e + jitter
+            self.seen = 1.0
+            self.n_seen += 1
+        else:
+            self.seen = 0.0
+        self.n_meas += 1
+        return self.est.copy()
+
+    def _odometry(self, v_act):
+        """Dead reckoning between camera fixes: leg odometry reads ~10 % short, IMU yaw is fine."""
+        c, s = np.cos(self.est[2]), np.sin(self.est[2])
+        vx, vy = ODOM_SCALE * v_act[0], ODOM_SCALE * v_act[1]
+        self.est = self.est + DT * np.array([c * vx - s * vy, s * vx + c * vy, v_act[2]])
+
+    def _inside_house(self):
+        """True once the robot's front is past the entrance (docking mode)."""
+        return self.house and self.s[0] + self._body_front * np.cos(self.s[2]) > self._entrance_x
+
     def _obs(self):
         m = self._measure()
         self.last_meas = m
         v = self.v
-        return np.array([m[0], m[1], np.cos(m[2]), np.sin(m[2]),
-                         v[0] / VX_MAX, v[1] / VY_MAX, v[2] / WZ_MAX, self.t / T_MAX], dtype=np.float32)
+        o = [m[0], m[1], np.cos(m[2]), np.sin(m[2]), v[0] / VX_MAX, v[1] / VY_MAX, v[2] / WZ_MAX, self.t / T_MAX]
+        if self.pose_src == "aruco":
+            o.append(self.seen)
+        return np.array(o, dtype=np.float32)
 
     def _dist(self):
         return float(np.hypot(self.s[0], self.s[1]) + 0.2 * abs(np.sin(self.s[2])))
@@ -149,8 +258,13 @@ class DockEnv(gym.Env):
         super().reset(seed=seed if seed is not None else self._seed0)
         self._seed0 = None
         r = self.np_random
-        self.s = np.array([START_X + r.uniform(-0.1, 0.1), r.uniform(-START_Y, START_Y),
-                           r.uniform(-START_YAW, START_YAW)])
+        if self.house:      # pre-dock pose as the navigation website leaves it
+            rr, th = HOUSE_ARRIVE_M * np.sqrt(r.uniform()), r.uniform(0, 2 * np.pi)
+            self.s = np.array([self._pd_x + rr * np.cos(th), rr * np.sin(th),
+                               r.uniform(-HOUSE_HEAD_TOL, HOUSE_HEAD_TOL)])
+        else:
+            self.s = np.array([START_X + r.uniform(-0.1, 0.1), r.uniform(-START_Y, START_Y),
+                               r.uniform(-START_YAW, START_YAW)])
         self.v = np.zeros(3)
         self.t = 0.0
         k = (lambda a, b: r.uniform(a, b)) if self.randomise else (lambda a, b: 1.0)
@@ -159,6 +273,14 @@ class DockEnv(gym.Env):
         self.bias = np.array([r.normal(0, self.k_pose * self.pose_xy_sd),
                               r.normal(0, self.k_pose * self.pose_xy_sd),
                               r.normal(0, self.k_pose * self.pose_yaw_sd)])
+        # real pad vs where the markers say it is (house build error), fixed for the episode
+        self.pad_off = np.zeros(2)
+        if self.pad_err > 0:            # (no extra random draws otherwise, so old results stay the same)
+            a_ = r.uniform(0, 2 * np.pi)
+            self.pad_off = np.array([np.cos(a_), np.sin(a_)]) * r.uniform(0, self.pad_err)
+        # camera estimate starts from the navigation (FAST-LIO-like) pose until the markers are seen
+        self.est = self.s + self.bias
+        self.seen, self.n_seen, self.n_meas = 0.0, 0, 0
         self.prev_dist = self._dist()
         self.info_end = {}
         return self._obs(), {}
@@ -174,6 +296,11 @@ class DockEnv(gym.Env):
             a[:3] = 0.0                                  # still moving: the lie command only stops the robot
             stop_penalty = -0.05
         cmd = np.array([a[0] * VX_MAX, a[1] * VY_MAX, a[2] * WZ_MAX])
+        if self._inside_house():                         # docking mode: crawl, (almost) no turning
+            sp_cmd = np.hypot(cmd[0], cmd[1])
+            if sp_cmd > HOUSE_INSIDE_V:
+                cmd[:2] *= HOUSE_INSIDE_V / sp_cmd
+            cmd[2] = np.clip(cmd[2], -HOUSE_INSIDE_WZ, HOUSE_INSIDE_WZ)
         tau = self.tau * self.k_tau
         self.v += (cmd - self.v) * (1 - np.exp(-DT / tau))           # first-order lag
         sp = np.hypot(self.v[0], self.v[1])
@@ -184,10 +311,15 @@ class DockEnv(gym.Env):
         c, s = np.cos(self.s[2]), np.sin(self.s[2])                  # body -> pad frame
         self.s += DT * np.array([c * v_act[0] - s * v_act[1], s * v_act[0] + c * v_act[1], v_act[2]])
         self.t += DT
+        if self.pose_src == "aruco":
+            self._odometry(v_act)
 
         d = self._dist()
         reward = -0.01 + stop_penalty + 2.0 * (self.prev_dist - d)   # time cost + getting closer
         self.prev_dist = d
+        if self.house and self._hits_house(*self.s):
+            self.info_end = {"result": "hit wall"}
+            return self._obs(), reward - 5.0, True, False, self._info()
         out_zone = not (ZONE_X[0] <= self.s[0] <= ZONE_X[1] and abs(self.s[1]) <= ZONE_Y)
         if out_zone:
             self.info_end = {"result": "left zone"}
@@ -207,14 +339,18 @@ class DockEnv(gym.Env):
         x = self.s[0] + c * fwd - s * left
         y = self.s[1] + s * fwd + c * left
         yaw = self.s[2] + np.radians(twist)
-        ok = full_physics_success(x, y, yaw) if self.full_physics else self.tol.success(x, y, yaw)
+        ok = (full_physics_success(x, y, yaw, self.tol.version) if self.full_physics
+              else self.tol.success(x, y, yaw))
         self.final = np.array([x, y, yaw])
         self.info_end = {"result": "contact" if ok else "missed", "final_x": x, "final_y": y,
                          "final_yaw_deg": float(np.degrees(yaw)), "moving_at_lie": moving}
         return self._obs(), (10.0 if ok else -5.0), True, False, self._info()
 
     def _info(self):
-        return {"t": self.t, "true_pose": self.s.copy(), **self.info_end}
+        info = {"t": self.t, "true_pose": self.s.copy(), **self.info_end}
+        if self.pose_src == "aruco":
+            info["markers_seen_share"] = self.n_seen / max(1, self.n_meas)
+        return info
 
 
 if __name__ == "__main__":

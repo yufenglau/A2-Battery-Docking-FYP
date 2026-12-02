@@ -137,7 +137,14 @@ def main():
             "sd_fwd_left_twist": [round(float(a), 4) for a in (v.std(axis=0, ddof=1) if len(v) > 1 else np.zeros(3))],
             "n": int(len(v))}
 
-    with open(os.path.join(HERE, "sim_params.json"), "w") as f:
+    # keep drift sets that come from other sources (e.g. "26 Nov real pad", added 1 Dec by hand)
+    old_path = os.path.join(HERE, "sim_params.json")
+    if os.path.exists(old_path):
+        with open(old_path) as f:
+            for k, v in json.load(f).get("lie_down_drift", {}).items():
+                params["lie_down_drift"].setdefault(k, v)
+
+    with open(old_path, "w") as f:
         json.dump(params, f, indent=1)
 
     print(f"Log: {params['source_log']}  ({len(m['speeds'])} walking stretches, "

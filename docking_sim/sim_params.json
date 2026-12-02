@@ -82,6 +82,20 @@
     0.0
    ],
    "n": 1
+  },
+  "26 Nov real pad (8 lie-downs)": {
+   "mean_fwd_left_twist": [
+    -0.0217,
+    0.0006,
+    0.9785
+   ],
+   "sd_fwd_left_twist": [
+    0.0148,
+    0.0293,
+    0.8372
+   ],
+   "n": 8,
+   "note": "lying lens minus TARGET stand spot (8 charged trials, pad_trials.csv). Includes standing-placement error, so it is an upper bound on pure lie-down drift. Sideways is rough (stand spot not re-measured). Twist not measured: copied from 2 Nov tape."
   }
  },
  "limits": "Docking runs at <= 0.1 m/s; logged walking was 0.13-0.55 m/s, so lag and wobble are extrapolated."

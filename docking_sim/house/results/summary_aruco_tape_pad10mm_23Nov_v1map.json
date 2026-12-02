@@ -1,0 +1,21 @@
+{
+ "episodes": 300,
+ "charging_within_3_attempts_pct": 100.0,
+ "charging_first_attempt_pct": 97.0,
+ "results": {
+  "charging": 300
+ },
+ "time_to_charge_s_median": 26.1,
+ "time_to_charge_s_p90": 27.5,
+ "final_offset_cm_mean_fwd_left": [
+  0.18,
+  0.23
+ ],
+ "final_offset_cm_sd_fwd_left": [
+  1.79,
+  1.83
+ ],
+ "camera_frames_with_markers_pct": 100.0,
+ "wall_clock_s": 508.8,
+ "note": "23 Nov 2026 run, 300 episodes, OLD v1 tolerance map (restored from mc_aruco_v2.log on 1 Dec)"
+}

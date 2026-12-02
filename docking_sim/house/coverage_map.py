@@ -27,6 +27,12 @@ from aruco_pose import PoseFromMarkers, degrade   # noqa: E402
 XS = np.round(np.arange(-2.2, 0.05, 0.1), 2)
 YS = np.round(np.arange(-0.4, 0.401, 0.1), 2)
 YAWS = (-10.0, 0.0, 10.0)
+# 2 Dec 2026: WIDE=1 renders headings -40..+40 deg (the real camera sees ~100 deg, so the markers stay in
+# view well past +-10 deg) and writes coverage_map_wide.json/.png; the original file is left as it was.
+WIDE = os.environ.get("WIDE") == "1"
+if WIDE:
+    YAWS = tuple(float(v) for v in range(-40, 41, 10))
+OUT_NAME = "coverage_map_wide" if WIDE else "coverage_map"
 REPEATS = 3                       # random calibration / build errors per spot
 
 
@@ -61,9 +67,9 @@ def main():
         print(f"x = {x:+.2f} done", flush=True)
     ren.close()
     out = os.path.join(HERE, "results")
-    with open(os.path.join(out, "coverage_map.json"), "w") as f:
+    with open(os.path.join(out, OUT_NAME + ".json"), "w") as f:
         json.dump({"camera": hs.CAMERA, "house": hs.HOUSE, "rows": rows}, f)
-    plot(rows, os.path.join(out, "coverage_map.png"))
+    plot(rows, os.path.join(out, OUT_NAME + ".png"))
 
 
 def plot(rows, path):

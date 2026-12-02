@@ -4,7 +4,7 @@ Final-year individual project (BEng Robotics and AI, University of Hertfordshire
 
 The robot carries a 360° camera around construction sites. This project covers what keeps it running: **measuring its battery, predicting how long it can keep working, deciding when it must go back to charge, and lining it up on its charging pad.**
 
-*Last updated: 27 Nov 2026 (end of Part A). Work in progress. Everything here was measured on the real robot unless it says otherwise.*
+*Last updated: 2 Dec 2026 (break: T20 docking simulator done). Work in progress. Everything here was measured on the real robot unless it says otherwise.*
 
 ---
 
@@ -45,6 +45,7 @@ Navigation around the site, sound-based safety alarms and the 360° camera are t
 | **First charge on the real pad** | ✅ 23 Nov | Placed with the remote and laid down: **charging starts in under 1 s**, about 260 W, packs up to 40 °C ([results](results/real_pad_2026-11-26/REAL_PAD_RESULTS.md)) |
 | **Real-pad tolerance test** | ✅ 26 Nov | **8 of 9 lie-downs charged**, −4.8 to +5.2 cm forward/back, up to 11.8 cm sideways, matching the simulation. The robot slides back about 2.2 cm when lying, so it aims about 2 cm forward ([results](results/real_pad_2026-11-26/REAL_PAD_RESULTS.md)) |
 | **Robot-house docking simulation** | ✅ 23 Nov | An open-front house over the pad with **4 ArUco markers**, seen by the front camera: line up, walk straight in, stop, lie down, check charging, retry. **300 of 300 runs charged within 3 tries** (97 % first try) ([guide](docking_sim/house/README.md)) |
+| **Docking simulator with the robot house (T20)** | ✅ **1–2 Dec** | Simulation only. The fast simulator now uses the real plate layout (v2), the **camera/marker position** (errors from 4,509 rendered camera views), solid **house walls**, the pre-dock start and docking-mode speed inside. T20 checks passed: lie-down slide in the sim within 0.5 cm of the real pad, about 1.2 million episodes/h. **Rule-based: 98.4 %** in the most realistic world (camera + house + 1 cm pad error); full camera simulator 99.3 % first try (300 runs). Finding: the best aim depends on approach speed. PPO smoke tests learn only with a lucky seed, so T22 needs a curriculum and several seeds ([results](docking_sim/T20_RESULTS_2026-12-02.md)) |
 | **Camera calibration + real marker check** | 🟡 25–26 Nov | Front camera calibrated with a printed ChArUco board; with 4 markers on a wall it measured distance within about 1 cm and sideways to about ±2.7 cm. To redo with the robot standing |
 | Pre-dock navigation | 🟡 First runs 26 Nov | With the navigation teammate's system: relocalisation in about 5 s every time; stops 17–33 cm from the pre-dock spot (target ≤ 20 cm) |
 | Temperature logger | ✅ 23 Nov | Packs, 12 leg motors and the robot computer every 10 s; packs ≤ 40 °C while charging |
@@ -93,7 +94,8 @@ docs/          obstacle-detection guide
 | `battery/temp_logger.py` | Read-only temperature logger: both packs, 12 leg motors, robot computer, every 10 s, with a max / rise-per-hour summary |
 | `docking_sim/dock_tolerance_study.py`, `dock_sim_common.py` | Lies the A2 model down on the pad at 6,975 positions and angles, checks electrode contact |
 | `docking_sim/fit_motion_params.py` → `sim_params.json` | Fits the simulator's motion noise and drift from real logs |
-| `docking_sim/dock_env.py` | The docking environment (Gymnasium): 8 inputs (position and angle to the pad, speed, time), 4 actions (forward, sideways, turn, lie down) |
+| `docking_sim/dock_env.py` | The docking environment (Gymnasium): 8 inputs (position and angle to the pad, speed, time), 4 actions (forward, sideways, turn, lie down). Options (2 Dec): `pose="aruco"` (marker position, 9th input = markers seen), `house=True` (walls, pre-dock start, ≤ 0.05 m/s inside), `pad_err`, `tol="v1"/"v2"` |
+| `docking_sim/check_real_pad.py`, `docking_sim/check_house_env.py` | Simulator vs the 26 Nov real-pad trials; checks of walls, docking-mode speed and camera wobble |
 | `docking_sim/run_baseline.py` | Rule-based docking controller, 1,000 test attempts |
 | `docking_sim/train_ppo_smoke.py`, `train_ppo_snapshots.py` | PPO training (Stable-Baselines3, small 2 × 64 neural network, CPU only) |
 | `docking_sim/spot_check_physics.py` | Checks the fast lookup against full physics lie-downs |
@@ -164,7 +166,7 @@ python3 teleop/a2_teleop_wifi_gui.py --dry-run
 | When | Work |
 |---|---|
 | Week 11 (to 27 Nov) | ✅ First charge on the real pad; ✅ real tolerance 8/9; ✅ robot-house simulation; Logbook 4 and final project outline |
-| Break (30 Nov 2026 – 11 Jan 2027) | Laptop only: simulator with the robot house and markers, rule-based baseline, RL docking policy, optional RL agent for the return decision vs the 25 % rule |
+| Break (30 Nov 2026 – 11 Jan 2027) | Laptop only: ✅ simulator with the robot house and markers (T20, 2 Dec), rule-based baseline, RL docking policy, optional RL agent for the return decision vs the 25 % rule |
 | Part B (from 12 Jan 2027) | Build the robot house, calibrate the camera standing, marker-based docking on the real pad; full mission → return → dock → resume; test campaigns; report and viva (about late April, date to be confirmed) |
 
 ---

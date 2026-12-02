@@ -27,7 +27,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from dock_env import DockEnv, VX_MAX, VY_MAX, WZ_MAX
+from dock_env import DRIFT_SETS, DockEnv, VX_MAX, VY_MAX, WZ_MAX
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 K_X, K_Y, K_YAW = 1.5, 2.0, 2.0          # proportional gains (1/s)
@@ -93,7 +93,7 @@ def stats(res):
             "mean_time_s": round(float(np.mean([r["t"] for r in res])), 1),
             "final_err_x_cm_mean_sd": [round(100 * float(fx.mean()), 1), round(100 * float(fx.std()), 1)],
             "final_err_y_cm_mean_sd": [round(100 * float(fy.mean()), 1), round(100 * float(fy.std()), 1)],
-            "outcomes": {k: int(sum(r["result"] == k for r in res)) for k in ("contact", "missed", "timeout", "left zone")}}
+            "outcomes": {k: int(sum(r["result"] == k for r in res)) for k in ("contact", "missed", "timeout", "left zone", "hit wall")}}
 
 
 def plot(results, path, tol):
@@ -121,21 +121,28 @@ def plot(results, path, tol):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--drift", choices=["tape", "lio"], default="tape")
+    ap.add_argument("--drift", choices=list(DRIFT_SETS), default="tape")
+    ap.add_argument("--tol", choices=["v1", "v2"], default="v2", help="tolerance map (v2 = real plate layout)")
+    ap.add_argument("--pose", choices=["lio", "aruco"], default="lio", help="where the pose comes from")
+    ap.add_argument("--house", action="store_true", help="start at PD, solid house walls, docking mode inside")
+    ap.add_argument("--pad-err", type=float, default=0.0, help="pad vs marker placement error (m)")
     ap.add_argument("-n", type=int, default=1000)
     a = ap.parse_args()
-    env = DockEnv(drift=a.drift)
+    env = DockEnv(drift=a.drift, tol=a.tol, pose=a.pose, house=a.house, pad_err=a.pad_err)
+    tag = f"{a.drift}_{a.tol}" + (f"_{a.pose}" if a.pose != "lio" else "") + ("_house" if a.house else "") \
+        + (f"_pad{round(1000 * a.pad_err)}mm" if a.pad_err > 0 else "")
     aim = (-env.drift_mean[0], -env.drift_mean[1])        # cancel the average drift
-    results, summary = {}, {"drift_data": a.drift}
+    results, summary = {}, {"drift_data": a.drift, "tolerance_map": a.tol, "pose": a.pose, "house": a.house, "pad_err_m": a.pad_err}
     for name, ctrl in (("aim at centre", RuleBasedDocker((0, 0))), ("aim corrected", RuleBasedDocker(aim))):
         results[name] = run(env, ctrl, a.n)
         summary[name] = stats(results[name])
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
-    with open(os.path.join(HERE, "results", f"baseline_summary_{a.drift}.json"), "w") as f:
+    with open(os.path.join(HERE, "results", f"baseline_summary_{tag}.json"), "w") as f:
         json.dump(summary, f, indent=1)
-    plot(results, os.path.join(HERE, "results", f"baseline_runs_{a.drift}.png"), env.tol)
+    plot(results, os.path.join(HERE, "results", f"baseline_runs_{tag}.png"), env.tol)
 
-    print(f"Rule-based docking, {a.n} episodes each, drift data = {a.drift}")
+    print(f"Rule-based docking, {a.n} episodes each, drift = {a.drift}, map = {a.tol}, pose = {a.pose}, "
+          f"house = {a.house}, pad error = {100 * a.pad_err:.0f} cm")
     print(f"{'':16}{'contact':>14}{'time':>8}{'final x (cm)':>16}{'final y (cm)':>16}")
     for name in ("aim at centre", "aim corrected"):
         s = summary[name]
@@ -143,7 +150,7 @@ def main():
               f"{s['final_err_x_cm_mean_sd'][0]:>9.1f} ±{s['final_err_x_cm_mean_sd'][1]:<5}"
               f"{s['final_err_y_cm_mean_sd'][0]:>9.1f} ±{s['final_err_y_cm_mean_sd'][1]:<5}")
         print(f"{'':16}outcomes: {s['outcomes']}")
-    print(f"\nSaved results/baseline_summary_{a.drift}.json and results/baseline_runs_{a.drift}.png")
+    print(f"\nSaved results/baseline_summary_{tag}.json and results/baseline_runs_{tag}.png")
 
 
 if __name__ == "__main__":
