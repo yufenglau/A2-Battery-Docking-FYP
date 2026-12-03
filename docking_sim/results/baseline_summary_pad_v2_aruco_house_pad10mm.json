@@ -1,0 +1,49 @@
+{
+ "drift_data": "pad",
+ "tolerance_map": "v2",
+ "pose": "aruco",
+ "house": true,
+ "pad_err_m": 0.01,
+ "aim at centre": {
+  "episodes": 1000,
+  "contact_rate": 0.931,
+  "ci95": 0.016,
+  "mean_time_s": 23.7,
+  "final_err_x_cm_mean_sd": [
+   -2.0,
+   1.7
+  ],
+  "final_err_y_cm_mean_sd": [
+   0.4,
+   3.0
+  ],
+  "outcomes": {
+   "contact": 931,
+   "missed": 69,
+   "timeout": 0,
+   "left zone": 0,
+   "hit wall": 0
+  }
+ },
+ "aim corrected": {
+  "episodes": 1000,
+  "contact_rate": 0.991,
+  "ci95": 0.006,
+  "mean_time_s": 24.1,
+  "final_err_x_cm_mean_sd": [
+   0.2,
+   1.7
+  ],
+  "final_err_y_cm_mean_sd": [
+   0.3,
+   3.0
+  ],
+  "outcomes": {
+   "contact": 991,
+   "missed": 9,
+   "timeout": 0,
+   "left zone": 0,
+   "hit wall": 0
+  }
+ }
+}

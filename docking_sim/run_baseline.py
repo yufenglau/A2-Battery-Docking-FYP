@@ -126,11 +126,13 @@ def main():
     ap.add_argument("--pose", choices=["lio", "aruco"], default="lio", help="where the pose comes from")
     ap.add_argument("--house", action="store_true", help="start at PD, solid house walls, docking mode inside")
     ap.add_argument("--pad-err", type=float, default=0.0, help="pad vs marker placement error (m)")
+    ap.add_argument("--hide", type=int, nargs="*", default=[], help="marker ids covered/missing, e.g. 23")
     ap.add_argument("-n", type=int, default=1000)
     a = ap.parse_args()
-    env = DockEnv(drift=a.drift, tol=a.tol, pose=a.pose, house=a.house, pad_err=a.pad_err)
+    env = DockEnv(drift=a.drift, tol=a.tol, pose=a.pose, house=a.house, pad_err=a.pad_err, hide=tuple(a.hide))
     tag = f"{a.drift}_{a.tol}" + (f"_{a.pose}" if a.pose != "lio" else "") + ("_house" if a.house else "") \
-        + (f"_pad{round(1000 * a.pad_err)}mm" if a.pad_err > 0 else "")
+        + (f"_pad{round(1000 * a.pad_err)}mm" if a.pad_err > 0 else "") \
+        + ("_hide" + "-".join(map(str, a.hide)) if a.hide else "")
     aim = (-env.drift_mean[0], -env.drift_mean[1])        # cancel the average drift
     results, summary = {}, {"drift_data": a.drift, "tolerance_map": a.tol, "pose": a.pose, "house": a.house, "pad_err_m": a.pad_err}
     for name, ctrl in (("aim at centre", RuleBasedDocker((0, 0))), ("aim corrected", RuleBasedDocker(aim))):

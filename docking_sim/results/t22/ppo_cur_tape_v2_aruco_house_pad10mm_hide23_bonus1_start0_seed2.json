@@ -1,0 +1,56 @@
+{
+ "name": "ppo_cur_tape_v2_aruco_house_pad10mm_hide23_bonus1_start0_seed2",
+ "world": {
+  "drift": "tape",
+  "tol": "v2",
+  "pose": "aruco",
+  "house": true,
+  "pad_err": 0.01,
+  "hide": [
+   23
+  ]
+ },
+ "minutes": 10.0,
+ "seed": 2,
+ "stop_bonus": 1.0,
+ "curriculum": {
+  "start": 0.0,
+  "step": 0.1,
+  "promote": 0.7,
+  "window": 200,
+  "final_start_scale": 1.0,
+  "normal_start_reached_min": 1.4
+ },
+ "timesteps": 4750800,
+ "test": {
+  "contact_rate": 0.886,
+  "ci95": 0.02,
+  "outcomes": {
+   "contact": 886,
+   "missed": 106,
+   "hit wall": 8
+  },
+  "mean_time_s": 22.7
+ },
+ "rule_based_best": {
+  "episodes": 1000,
+  "contact_rate": 0.009,
+  "ci95": 0.006,
+  "mean_time_s": 26.3,
+  "final_err_x_cm_mean_sd": [
+   11.3,
+   3.0
+  ],
+  "final_err_y_cm_mean_sd": [
+   1.7,
+   3.7
+  ],
+  "outcomes": {
+   "contact": 9,
+   "missed": 991,
+   "timeout": 0,
+   "left zone": 0,
+   "hit wall": 0
+  }
+ }
+}

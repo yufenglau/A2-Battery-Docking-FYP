@@ -50,6 +50,15 @@ ROBOT-HOUSE OPTIONS (added 2 Dec 2026, T20 -> T22)
                like the navigation website), house walls are solid (touching one ends the episode,
                "hit wall"), and inside the house the robot is in docking mode: <= 0.05 m/s, <= 0.10 rad/s.
   pad_err      how far (m) the real pad may sit from where the markers say it is (default 0).
+  hide         marker ids that are covered or missing, e.g. (23,). A spot then gives a camera fix only if
+               >= 2 of the OTHER markers were seen there. (Approximation, 3 Dec: the error is still the one
+               measured with all visible markers, so fewer markers -> fewer fixes, but not bigger errors.)
+
+T22 TRAINING HELPERS (added 3 Dec 2026; defaults leave everything as before)
+  start_scale  curriculum: 1 = the normal start, 0 = start 10 cm behind the pad centre, in between = part way.
+               train_ppo_curriculum.py raises it step by step as the policy succeeds.
+  stop_bonus   reward paid once, the first time the robot stands still within 5 cm of the pad centre
+               (heading within 5 deg). It makes "stop, then lie down" easier to discover.
 
 Quick test:  ~/unitree_a2/docking_sim/.venv-rl/bin/python dock_env.py
 """
@@ -81,6 +90,8 @@ TOL_GRIDS = {   # tolerance map version -> file
 }
 
 
+NEAR_X = -0.10                                  # curriculum start at scale 0 (10 cm behind the pad centre)
+STOP_NEAR_M = 0.05                              # stop bonus: within 5 cm of the pad centre, heading within 5 deg
 HOUSE_INSIDE_V, HOUSE_INSIDE_WZ = 0.05, 0.10   # docking mode inside the house (outline: <= 0.05 m/s, no turning)
 HOUSE_ARRIVE_M, HOUSE_HEAD_TOL = 0.25, 0.15     # navigation website tolerances (mission.py)
 ODOM_SCALE = 0.9                                # leg odometry reads ~10 % short (31 Oct, 14 Nov)
@@ -91,7 +102,7 @@ class CoverageModel:
 
     STEP_XY, STEP_YAW = 0.1, 10.0
 
-    def __init__(self):
+    def __init__(self, hide=()):
         # prefer the wide map (headings -40..+40 deg, 2 Dec); the first map only had -10/0/+10 deg,
         # which made the camera look blind past 15 deg although the real lens sees ~100 deg
         res = os.path.join(HERE, "house", "results")
@@ -104,7 +115,8 @@ class CoverageModel:
         self.cells = {}
         for r in d["rows"]:
             key = self._key(r["x"], r["y"], np.radians(r["yaw"]))
-            ok = r["n"] >= 2 and r.get("ex_cm") is not None
+            ids = [i for i in r.get("ids", []) if i not in hide]      # hide = markers covered/missing
+            ok = len(ids) >= 2 and r.get("ex_cm") is not None
             err = (r["ex_cm"] / 100, r["ey_cm"] / 100, np.radians(r["eyaw_deg"])) if ok else None
             self.cells.setdefault(key, []).append(err)
         xs = [k[0] for k in self.cells]
@@ -173,7 +185,7 @@ class DockEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, drift="tape", randomise=True, full_physics=False, seed=None, require_stop=True, tol="v2",
-                 pose="lio", house=False, pad_err=0.0):
+                 pose="lio", house=False, pad_err=0.0, start_scale=1.0, stop_bonus=0.0, hide=()):
         super().__init__()
         p = load_params()
         self.tau = p["tau_start_s"]["median"]
@@ -193,7 +205,10 @@ class DockEnv(gym.Env):
         self.tol = ToleranceMap(tol)
         assert pose in ("lio", "aruco")
         self.pose_src, self.house, self.pad_err = pose, house, pad_err
-        self.cov = CoverageModel() if pose == "aruco" else None
+        # T22 training helpers (3 Dec): curriculum start distance and a one-off "stopped near the pad" reward
+        self.start_scale = start_scale      # 1 = normal start; 0 = start right next to the pad
+        self.stop_bonus = stop_bonus        # reward paid ONCE when the robot first stands still near the pad
+        self.cov = CoverageModel(tuple(hide)) if pose == "aruco" else None
         if house:
             import sys
             sys.path.insert(0, os.path.join(HERE, "house"))
@@ -265,6 +280,10 @@ class DockEnv(gym.Env):
         else:
             self.s = np.array([START_X + r.uniform(-0.1, 0.1), r.uniform(-START_Y, START_Y),
                                r.uniform(-START_YAW, START_YAW)])
+        if self.start_scale < 1.0:          # curriculum: pull the start towards the pad
+            near = np.array([NEAR_X + r.uniform(-0.02, 0.02), r.uniform(-0.02, 0.02), np.radians(r.uniform(-3, 3))])
+            self.s = near + self.start_scale * (self.s - near)
+        self.stop_paid = False
         self.v = np.zeros(3)
         self.t = 0.0
         k = (lambda a, b: r.uniform(a, b)) if self.randomise else (lambda a, b: 1.0)
@@ -317,6 +336,12 @@ class DockEnv(gym.Env):
         d = self._dist()
         reward = -0.01 + stop_penalty + 2.0 * (self.prev_dist - d)   # time cost + getting closer
         self.prev_dist = d
+        if self.stop_bonus > 0 and not self.stop_paid:              # T22 hint: "stand still near the pad"
+            moving = float(np.hypot(self.v[0], self.v[1]) + 0.3 * abs(self.v[2]))
+            if moving < STOP_SPEED and np.hypot(self.s[0], self.s[1]) < STOP_NEAR_M \
+                    and abs(self.s[2]) < np.radians(5):
+                reward += self.stop_bonus
+                self.stop_paid = True
         if self.house and self._hits_house(*self.s):
             self.info_end = {"result": "hit wall"}
             return self._obs(), reward - 5.0, True, False, self._info()
