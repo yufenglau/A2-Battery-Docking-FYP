@@ -1,0 +1,290 @@
+{
+ "k_cal": 0.9,
+ "scales": [
+  0.85,
+  0.9,
+  0.94,
+  1.0
+ ],
+ "episodes": 1000,
+ "rules": {
+  "0.85": {
+   "best_aim": "aim at centre",
+   "episodes": 1000,
+   "contact_rate": 0.0,
+   "ci95": 0.0,
+   "mean_time_s": 27.9,
+   "final_err_x_cm_mean_sd": [
+    19.1,
+    3.6
+   ],
+   "final_err_y_cm_mean_sd": [
+    1.6,
+    4.2
+   ],
+   "outcomes": {
+    "contact": 0,
+    "missed": 999,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 1
+   }
+  },
+  "0.9": {
+   "best_aim": "aim at centre",
+   "episodes": 1000,
+   "contact_rate": 0.009,
+   "ci95": 0.006,
+   "mean_time_s": 26.3,
+   "final_err_x_cm_mean_sd": [
+    11.3,
+    3.0
+   ],
+   "final_err_y_cm_mean_sd": [
+    1.7,
+    3.7
+   ],
+   "outcomes": {
+    "contact": 9,
+    "missed": 991,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  },
+  "0.94": {
+   "best_aim": "aim at centre",
+   "episodes": 1000,
+   "contact_rate": 0.31,
+   "ci95": 0.029,
+   "mean_time_s": 25.1,
+   "final_err_x_cm_mean_sd": [
+    5.7,
+    2.7
+   ],
+   "final_err_y_cm_mean_sd": [
+    1.7,
+    3.4
+   ],
+   "outcomes": {
+    "contact": 310,
+    "missed": 690,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  },
+  "1.0": {
+   "best_aim": "aim corrected",
+   "episodes": 1000,
+   "contact_rate": 0.911,
+   "ci95": 0.018,
+   "mean_time_s": 24.1,
+   "final_err_x_cm_mean_sd": [
+    0.8,
+    2.5
+   ],
+   "final_err_y_cm_mean_sd": [
+    0.1,
+    3.4
+   ],
+   "outcomes": {
+    "contact": 911,
+    "missed": 89,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  }
+ },
+ "rules_blind": {
+  "0.85": {
+   "best_aim": "aim at centre",
+   "episodes": 1000,
+   "contact_rate": 0.408,
+   "ci95": 0.03,
+   "mean_time_s": 25.0,
+   "final_err_x_cm_mean_sd": [
+    5.0,
+    2.7
+   ],
+   "final_err_y_cm_mean_sd": [
+    1.7,
+    3.5
+   ],
+   "outcomes": {
+    "contact": 408,
+    "missed": 592,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  },
+  "0.9": {
+   "best_aim": "aim corrected",
+   "episodes": 1000,
+   "contact_rate": 0.911,
+   "ci95": 0.018,
+   "mean_time_s": 24.1,
+   "final_err_x_cm_mean_sd": [
+    0.8,
+    2.5
+   ],
+   "final_err_y_cm_mean_sd": [
+    0.1,
+    3.4
+   ],
+   "outcomes": {
+    "contact": 911,
+    "missed": 89,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  },
+  "0.94": {
+   "best_aim": "aim corrected",
+   "episodes": 1000,
+   "contact_rate": 0.51,
+   "ci95": 0.031,
+   "mean_time_s": 23.0,
+   "final_err_x_cm_mean_sd": [
+    -4.4,
+    2.5
+   ],
+   "final_err_y_cm_mean_sd": [
+    0.1,
+    3.2
+   ],
+   "outcomes": {
+    "contact": 510,
+    "missed": 490,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  },
+  "1.0": {
+   "best_aim": "aim corrected",
+   "episodes": 1000,
+   "contact_rate": 0.01,
+   "ci95": 0.006,
+   "mean_time_s": 21.6,
+   "final_err_x_cm_mean_sd": [
+    -11.5,
+    2.7
+   ],
+   "final_err_y_cm_mean_sd": [
+    0.1,
+    3.5
+   ],
+   "outcomes": {
+    "contact": 10,
+    "missed": 990,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  }
+ },
+ "ppo": {
+  "0.85": {
+   "per_seed": [
+    0.246,
+    0.343,
+    0.339,
+    0.057,
+    0.375
+   ],
+   "mean": 0.27199999999999996,
+   "sd": 0.12946041866145808,
+   "wall_hits": 27,
+   "mean_time_s": 24.02
+  },
+  "0.9": {
+   "per_seed": [
+    0.833,
+    0.861,
+    0.886,
+    0.744,
+    0.926
+   ],
+   "mean": 0.85,
+   "sd": 0.06840687099992224,
+   "wall_hits": 18,
+   "mean_time_s": 22.98
+  },
+  "0.94": {
+   "per_seed": [
+    0.791,
+    0.818,
+    0.578,
+    0.896,
+    0.511
+   ],
+   "mean": 0.7188,
+   "sd": 0.16542279165822346,
+   "wall_hits": 13,
+   "mean_time_s": 22.18
+  },
+  "1.0": {
+   "per_seed": [
+    0.111,
+    0.116,
+    0.019,
+    0.154,
+    0.016
+   ],
+   "mean": 0.08320000000000001,
+   "sd": 0.06224708828531661,
+   "wall_hits": 12,
+   "mean_time_s": 21.12
+  }
+ },
+ "w0_check": {
+  "rules": {
+   "best_aim": "aim corrected",
+   "episodes": 1000,
+   "contact_rate": 0.984,
+   "ci95": 0.008,
+   "mean_time_s": 24.2,
+   "final_err_x_cm_mean_sd": [
+    0.2,
+    1.9
+   ],
+   "final_err_y_cm_mean_sd": [
+    0.3,
+    2.0
+   ],
+   "outcomes": {
+    "contact": 984,
+    "missed": 16,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  },
+  "rules_blind": {
+   "best_aim": "aim corrected",
+   "episodes": 1000,
+   "contact_rate": 0.984,
+   "ci95": 0.008,
+   "mean_time_s": 24.2,
+   "final_err_x_cm_mean_sd": [
+    0.2,
+    1.9
+   ],
+   "final_err_y_cm_mean_sd": [
+    0.3,
+    2.0
+   ],
+   "outcomes": {
+    "contact": 984,
+    "missed": 16,
+    "timeout": 0,
+    "left zone": 0,
+    "hit wall": 0
+   }
+  }
+ }
+}

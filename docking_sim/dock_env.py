@@ -57,6 +57,7 @@ ROBOT-HOUSE OPTIONS (added 2 Dec 2026, T20 -> T22)
 T22 TRAINING HELPERS (added 3 Dec 2026; defaults leave everything as before)
   start_scale  curriculum: 1 = the normal start, 0 = start 10 cm behind the pad centre, in between = part way.
                train_ppo_curriculum.py raises it step by step as the policy succeeds.
+  odom_scale   true leg-odometry scale (default 0.9 = reads 10 % short); for robustness tests only.
   stop_bonus   reward paid once, the first time the robot stands still within 5 cm of the pad centre
                (heading within 5 deg). It makes "stop, then lie down" easier to discover.
 
@@ -185,7 +186,7 @@ class DockEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, drift="tape", randomise=True, full_physics=False, seed=None, require_stop=True, tol="v2",
-                 pose="lio", house=False, pad_err=0.0, start_scale=1.0, stop_bonus=0.0, hide=()):
+                 pose="lio", house=False, pad_err=0.0, start_scale=1.0, stop_bonus=0.0, hide=(), odom_scale=None):
         super().__init__()
         p = load_params()
         self.tau = p["tau_start_s"]["median"]
@@ -209,6 +210,9 @@ class DockEnv(gym.Env):
         self.start_scale = start_scale      # 1 = normal start; 0 = start right next to the pad
         self.stop_bonus = stop_bonus        # reward paid ONCE when the robot first stands still near the pad
         self.cov = CoverageModel(tuple(hide)) if pose == "aruco" else None
+        # true leg-odometry scale (3 Dec): None = ODOM_SCALE (0.9). Used to test what happens if the real
+        # robot's odometry error is not exactly the 10 % the controllers were tuned/trained with.
+        self.odom_scale = ODOM_SCALE if odom_scale is None else odom_scale
         if house:
             import sys
             sys.path.insert(0, os.path.join(HERE, "house"))
@@ -249,7 +253,7 @@ class DockEnv(gym.Env):
     def _odometry(self, v_act):
         """Dead reckoning between camera fixes: leg odometry reads ~10 % short, IMU yaw is fine."""
         c, s = np.cos(self.est[2]), np.sin(self.est[2])
-        vx, vy = ODOM_SCALE * v_act[0], ODOM_SCALE * v_act[1]
+        vx, vy = self.odom_scale * v_act[0], self.odom_scale * v_act[1]
         self.est = self.est + DT * np.array([c * vx - s * vy, s * vx + c * vy, v_act[2]])
 
     def _inside_house(self):
